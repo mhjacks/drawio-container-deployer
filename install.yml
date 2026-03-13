@@ -51,20 +51,17 @@
         force: true
       loop: "{{ query('fileglob', project_root + '/icons/*') }}"
 
-    - name: Install systemd user unit (stop drawio on session exit)
+    - name: Install systemd user unit (draw.io container, stopped on session exit)
       ansible.builtin.copy:
-        src: "{{ project_root }}/drawio-container-session.service"
-        dest: "{{ systemd_user_dir }}/drawio-container-session.service"
+        src: "{{ project_root }}/drawio-container.service"
+        dest: "{{ systemd_user_dir }}/drawio-container.service"
         mode: "0644"
         force: true
 
-    - name: Enable and start drawio-container-session user service
+    - name: Reload systemd user daemon
       ansible.builtin.systemd:
-        name: drawio-container-session
-        state: started
-        enabled: true
-        scope: user
         daemon_reload: true
+        scope: user
 
     - name: Update desktop database (if update-desktop-database is present)
       ansible.builtin.command: update-desktop-database "{{ local_apps }}"

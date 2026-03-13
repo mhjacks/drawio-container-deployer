@@ -1,0 +1,11 @@
+[Unit]
+Description=draw.io in Podman container
+# Started on demand by the launcher; stops when graphical session exits.
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/podman run --rm --name drawio --publish 8080:8080 --publish 8443:8443 docker.io/jgraph/drawio
+ExecStopPost=/usr/bin/podman stop drawio 2>/dev/null || true
+TimeoutStopSec=30

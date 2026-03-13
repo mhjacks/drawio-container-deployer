@@ -1,19 +1,12 @@
 #!/usr/bin/env bash
 
-CONTAINER_NAME=drawio
 URL=https://localhost:8443
+SERVICE=drawio-container
 
-# Start container only if not already running
-if ! podman ps -q -f name="^${CONTAINER_NAME}$" | grep -q .; then
-  if ! podman run -d --rm --name "$CONTAINER_NAME" \
-    --publish 8080:8080 --publish 8443:8443 \
-    docker.io/jgraph/drawio 2>/dev/null; then
-    # Start failed (e.g. name in use, port in use) — assume something is already serving
-    :
-  fi
-fi
+# Start the user systemd service (runs the container); ignore if already active
+systemctl --user start "$SERVICE" 2>/dev/null || true
 
-# Wait for server to be ready (handles both newly started and already-running)
+# Wait for server to be ready
 for i in $(seq 1 30); do
   if curl -k -s -o /dev/null -w '%{http_code}' "$URL" 2>/dev/null | grep -qE '200|301|302'; then
     break
