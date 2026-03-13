@@ -1,6 +1,7 @@
 ---
 # Install draw.io container launcher for the current user.
 # Run from the project directory: ansible-playbook install.yml
+# Override HTTPS port (default 8443): ansible-playbook install.yml -e drawio_https_port=9443
 # Targets localhost; installs into ~/.local/bin, ~/.local/share/applications,
 # and ~/.local/share/icons/drawio-container (user running the playbook).
 
@@ -10,6 +11,8 @@
   gather_facts: true
 
   vars:
+    # HTTPS port for draw.io (host side). Override with: -e drawio_https_port=9443
+    drawio_https_port: "{{ drawio_https_port | default(8443) | int }}"
     user_home: "{{ ansible_user_dir }}"
     local_bin: "{{ user_home }}/.local/bin"
     local_apps: "{{ user_home }}/.local/share/applications"
@@ -30,8 +33,8 @@
         - "{{ systemd_user_dir }}"
 
     - name: Install drawio-launch script
-      ansible.builtin.copy:
-        src: "{{ project_root }}/drawio-launch.sh"
+      ansible.builtin.template:
+        src: "{{ project_root }}/drawio-launch.sh.j2"
         dest: "{{ local_bin }}/drawio-launch.sh"
         mode: "0755"
         force: true
@@ -52,8 +55,8 @@
       loop: "{{ query('fileglob', project_root + '/icons/*') }}"
 
     - name: Install systemd user unit (draw.io container, stopped on session exit)
-      ansible.builtin.copy:
-        src: "{{ project_root }}/drawio-container.service"
+      ansible.builtin.template:
+        src: "{{ project_root }}/drawio-container.service.j2"
         dest: "{{ systemd_user_dir }}/drawio-container.service"
         mode: "0644"
         force: true
