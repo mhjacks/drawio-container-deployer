@@ -1,0 +1,56 @@
+---
+# Install draw.io container launcher for the current user.
+# Run from the project directory: ansible-playbook install.yml
+# Targets localhost; installs into ~/.local/bin, ~/.local/share/applications,
+# and ~/.local/share/icons/drawio-container (user running the playbook).
+
+- name: Install draw.io container app for local user
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  vars:
+    user_home: "{{ ansible_user_dir }}"
+    local_bin: "{{ user_home }}/.local/bin"
+    local_apps: "{{ user_home }}/.local/share/applications"
+    icons_dir: "{{ user_home }}/.local/share/icons/drawio-container"
+    project_root: "{{ playbook_dir }}"
+
+  tasks:
+    - name: Ensure user local directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ local_bin }}"
+        - "{{ local_apps }}"
+        - "{{ icons_dir }}"
+
+    - name: Install drawio-launch script
+      ansible.builtin.copy:
+        src: "{{ project_root }}/drawio-launch.sh"
+        dest: "{{ local_bin }}/drawio-launch.sh"
+        mode: "0755"
+        force: true
+
+    - name: Install desktop entry (draw.io container)
+      ansible.builtin.template:
+        src: "{{ project_root }}/drawio-container.desktop.j2"
+        dest: "{{ local_apps }}/drawio-container.desktop"
+        mode: "0644"
+        force: true
+
+    - name: Install icons into user icon directory
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ icons_dir }}/{{ item | basename }}"
+        mode: "0644"
+        force: true
+      loop: "{{ query('fileglob', project_root + '/icons/*') }}"
+
+    - name: Update desktop database (if update-desktop-database is present)
+      ansible.builtin.command: update-desktop-database "{{ local_apps }}"
+      register: desktop_db_update
+      changed_when: desktop_db_update.rc == 0
+      failed_when: false

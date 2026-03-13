@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=draw.io (container)
+Comment=Run draw.io in a Podman container and open in browser
+Exec=/home/martjack/gitwork/drawio-container/drawio-launch.sh
+Icon=/home/martjack/gitwork/drawio-container/icons/drawio.svg
+Terminal=false
+Categories=Graphics;Office;
